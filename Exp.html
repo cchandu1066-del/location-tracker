@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Location Access</title>
+
+    <!-- EmailJS SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+</head>
+
+<body style="text-align:center; margin-top:100px; font-family:Arial;">
+
+    <h2>Click the button to share your location</h2>
+    <button onclick="getLocation()" style="padding:10px 20px; font-size:16px;">
+        Share Location
+    </button>
+
+    <p id="status"></p>
+
+<script>
+
+// Initialize EmailJS
+(function(){
+   emailjs.init("KlAjnjJ5lPvqYUJ9F");
+})();
+
+function getLocation() {
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(showPosition, showError);
+    } else {
+        document.getElementById("status").innerHTML = 
+        "Geolocation not supported.";
+    }
+}
+
+function showPosition(position) {
+    var latitude = position.coords.latitude;
+    var longitude = position.coords.longitude;
+
+    document.getElementById("status").innerHTML =
+        "Location sent successfully!";
+
+    emailjs.send("service_htvdstx", "template_2g06rx2", {
+        latitude: latitude,
+        longitude: longitude,
+        map_link: "https://www.google.com/maps?q=" + latitude + "," + longitude
+    })
+    .then(function(response) {
+        console.log("SUCCESS!", response.status, response.text);
+    }, function(error) {
+        console.log("FAILED...", error);
+        document.getElementById("status").innerHTML =
+            "Failed to send location.";
+    });
+}
+
+function showError(error) {
+    document.getElementById("status").innerHTML =
+        "Permission denied or location error.";
+}
+
+</script>
+
+</body>
+</html>
